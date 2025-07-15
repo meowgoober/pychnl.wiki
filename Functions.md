@@ -24,6 +24,8 @@ Gets every webchannel with their view count.
 
 
 `get_all_channels()` returns:
+
+
 `List[Channel]` |  List of webchannels with viewer data
 
 
