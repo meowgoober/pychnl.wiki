@@ -14,7 +14,7 @@ ViewerCounts(base_url: str = "https://webchnl.live/api")
 ```
 
 **Parameters:**
-- `base_url` (str, optional): Base URL for the webchnl API. Defaults to "https://webchnl.live/api".
+- `base_url` (str, optional): Base URL for the webchnl API. Defaults to "https://webchnl.live/api". i have no reason why you need this
 
 #### Methods
 
