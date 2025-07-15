@@ -1,3 +1,6 @@
+# [MAKE SURE TO INSTALL PYCHNL IN YOUR PROJECT FOLDER FIRST!](https://github.com/meowgoober/pychnl/wiki/Installing-pychnl)
+
+
 ## API Reference
 
 ### ViewerCounts
