@@ -1,2 +1,2 @@
 # pychnl docs
-Welcome to the pychnl wiki/docs! There is currently nothing right now.
+welcome to the pychnl wiki/docs! [functions](https://github.com/meowgoober/pychnl/wiki/Functions) [install](https://github.com/meowgoober/pychnl/wiki/Installing-pychnl)
