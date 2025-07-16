@@ -143,8 +143,6 @@ if channel.is_offline:
 
 ### StreamURL
 
-### StreamURL
-
 The `StreamURL` class handles stream URL extraction from webchnl.live M3U playlist with comprehensive channel metadata parsing.
 
 #### Constructor
@@ -359,7 +357,6 @@ except requests.RequestException as e:
 except ValueError as e:
     print(f"Failed to parse M3U content: {e}")
 ```
-
 
 ## requirements
 
