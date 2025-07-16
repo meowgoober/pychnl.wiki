@@ -362,8 +362,6 @@ except ValueError as e:
 
 - python 3.6+
 - requests
-- selenium
-- webdriver-manager
 
 ## notes
 
