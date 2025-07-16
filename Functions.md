@@ -143,6 +143,8 @@ if channel.is_offline:
 
 ### StreamURL
 
+### StreamURL
+
 The `StreamURL` class handles stream URL extraction from webchnl.live M3U playlist with comprehensive channel metadata parsing.
 
 #### Constructor
@@ -322,6 +324,25 @@ if channel:
     print(f"Stream URL: {channel.stream_url}")
 ```
 
+### Combined Usage with ViewerCounts
+
+```python
+from pychnl import ViewerCounts, StreamURL
+
+# Check which channels are online
+viewer_client = ViewerCounts()
+online_channels = viewer_client.get_online_channels()
+
+print(f"Online channels: {[ch.name for ch in online_channels]}")
+
+# Get stream URLs for online channels
+stream_client = StreamURL()
+for channel in online_channels:
+    stream_channel = stream_client.get_channel_by_name(channel.name)
+    if stream_channel:
+        print(f"{channel.name}: {stream_channel.stream_url}")
+```
+
 ## Error Handling
 
 ```python
@@ -338,6 +359,7 @@ except requests.RequestException as e:
 except ValueError as e:
     print(f"Failed to parse M3U content: {e}")
 ```
+
 
 ## requirements
 
