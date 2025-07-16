@@ -143,373 +143,200 @@ if channel.is_offline:
 
 ### StreamURL
 
-The `StreamURL` class handles stream URL extraction from webchnl.live using Selenium WebDriver with enhanced M3U8 detection capabilities.
+The `StreamURL` class handles stream URL extraction from webchnl.live M3U playlist with comprehensive channel metadata parsing.
 
 #### Constructor
 
 ```python
-StreamURL(headless: bool = True, timeout: int = 30)
+StreamURL(base_url: str = "https://webchnl.live/api")
 ```
 
 **Parameters:**
-- `headless` (bool, optional): Run browser in headless mode. Defaults to True.
-- `timeout` (int, optional): Timeout in seconds for page loads and element waits. Defaults to 30.
+- `base_url` (str, optional): Base URL for the webchnl API. Defaults to "https://webchnl.live/api".
 
 #### Methods
 
-##### `get_stream_info(channel_name: str)`
+##### `get_stream_channels()`
 
-Get comprehensive stream information for a specific channel including all available formats and metadata with enhanced M3U8 detection.
+Get all available channels with their complete metadata from the M3U playlist.
 
 ```python
-with StreamURL() as stream_client:
-    stream_info = stream_client.get_stream_info("spark")
+stream_client = StreamURL()
+channels = stream_client.get_stream_channels()
+```
+
+**Returns:**
+- `Dict[str, StreamChannel]`: Dictionary with channel names as keys and StreamChannel objects as values
+
+**Raises:**
+- `requests.RequestException`: If API request fails
+- `ValueError`: If M3U parsing fails
+
+##### `get_channel_by_name(channel_name: str)`
+
+Get a specific channel by its name.
+
+```python
+stream_client = StreamURL()
+channel = stream_client.get_channel_by_name("2x2_English")
 ```
 
 **Parameters:**
-- `channel_name` (str): Name of the channel to get stream info for
+- `channel_name` (str): The channel name to search for
 
 **Returns:**
-- `Optional[Dict[str, any]]`: Comprehensive dictionary containing all stream information, or None if failed
+- `Optional[StreamChannel]`: StreamChannel object if found, None otherwise
 
-**Return Dictionary Keys:**
-- `urls` (Dict[str, str]): Dictionary of stream URLs categorized by format:
-  - `m3u8` (str): M3U8 playlist URL (with enhanced detection)
-  - `mp4` (str): MP4 stream URL
-  - `webm` (str): WebM stream URL
-- `poster` (str): Poster image URL
-- `blob_url` (str): Browser blob URL for the stream
-- `sources` (List[Dict]): List of all source elements with their URLs and types
-- `metadata` (Dict): Video element metadata (preload, autoplay, controls, etc.)
-- `channel_name` (str): Name of the channel
-- `extraction_time` (float): Unix timestamp of when info was extracted
+##### `get_channel_by_id(tvg_id: str)`
 
-**Enhanced M3U8 Detection:**
-The function now includes multiple detection methods:
-- MIME type detection (`application/x-mpegurl`, `application/vnd.apple.mpegurl`)
-- File extension detection (`.m3u8`)
-- URL pattern matching (`delta.webchnl.live` with `.m3u8`)
-- Page source pattern matching as fallback
-- JavaScript execution for additional source discovery
-
-##### `get_stream_url(channel_name: str)` *(Legacy)*
-
-Get stream URL for a specific channel in simplified format (maintained for backward compatibility).
+Get a specific channel by its TVG ID.
 
 ```python
-with StreamURL() as stream_client:
-    stream_info = stream_client.get_stream_url("spark")
+stream_client = StreamURL()
+channel = stream_client.get_channel_by_id("2x2")
 ```
 
 **Parameters:**
-- `channel_name` (str): Name of the channel to get stream URL for
+- `tvg_id` (str): The TVG ID to search for
 
 **Returns:**
-- `Optional[Dict[str, str]]`: Dictionary containing stream URLs and info, or None if failed
+- `Optional[StreamChannel]`: StreamChannel object if found, None otherwise
 
-**Return Dictionary Keys:**
-- `m3u8` (str): M3U8 playlist URL
-- `mp4` (str): MP4 stream URL
-- `webm` (str): WebM stream URL
-- `blob_url` (str): Browser blob URL for the stream
-- `poster_url` (str): Poster image URL
+##### `get_all_channel_names()`
 
-##### `get_available_channels()`
-
-Get list of available channels from the main page.
+Get list of all available channel names.
 
 ```python
-with StreamURL() as stream_client:
-    channels = stream_client.get_available_channels()
+stream_client = StreamURL()
+channel_names = stream_client.get_all_channel_names()
 ```
 
 **Returns:**
-- `List[str]`: List of channel names
+- `list`: List of channel names
 
-##### `close()`
+##### `get_all_stream_urls()`
 
-Close the browser driver.
-
-```python
-stream_client.close()
-```
-
-#### Context Manager
-
-The `StreamURL` class supports context manager usage for automatic cleanup:
+Get dictionary of all channel names and their stream URLs.
 
 ```python
-with StreamURL(headless=True) as stream_client:
-    # Use stream_client here
-    pass
-# Driver is automatically closed
+stream_client = StreamURL()
+stream_urls = stream_client.get_all_stream_urls()
 ```
 
-#### Internal Methods
+**Returns:**
+- `Dict[str, str]`: Dictionary with channel names as keys and stream URLs as values
 
-The class includes several internal methods for enhanced functionality:
+##### `get_all_logos()`
 
-- `_setup_driver()`: Sets up Chrome WebDriver with optimized options
-- `_find_channel_button(channel_name)`: Locates channel buttons by name
-- `_extract_stream_urls()`: Comprehensive URL extraction with multiple fallback methods
-- `_extract_m3u8_from_page()`: Fallback M3U8 extraction from page source and JavaScript
+Get dictionary of all channel names and their logo URLs.
+
+```python
+stream_client = StreamURL()
+logos = stream_client.get_all_logos()
+```
+
+**Returns:**
+- `Dict[str, str]`: Dictionary with channel names as keys and logo URLs as values
+
+##### `print_channels_summary()`
+
+Print a formatted summary of all channels with their metadata.
+
+```python
+stream_client = StreamURL()
+stream_client.print_channels_summary()
+```
+
+#### StreamChannel Object
+
+The `StreamChannel` dataclass represents a webchnl stream channel with the following attributes:
+
+- `tvg_id` (str): Channel TVG ID
+- `name` (str): Channel name
+- `logo` (str): Channel logo URL
+- `stream_url` (str): Channel stream URL
 
 ## Examples
 
-### Basic Viewer Count Check
+### Basic Stream Channel Retrieval
 
 ```python
-from pychnl import ViewerCounts
+from pychnl.streamurl import StreamURL
 
-viewer_client = ViewerCounts()
+stream_client = StreamURL()
 
 # Get all channels
-channels = viewer_client.get_all_channels()
+channels = stream_client.get_stream_channels()
 print(f"Total channels: {len(channels)}")
 
-# Check specific webchannel
-spark = viewer_client.get_channel_by_slug("spark")
-if spark:
-    if spark.is_online:
-        print(f"Spark has {spark.viewers} viewers")
-    else:
-        print("Spark is offline")
+# Get specific channel
+channel = stream_client.get_channel_by_name("Bamro")
+if channel:
+    print(f"Channel: {channel.name}")
+    print(f"Stream URL: {channel.stream_url}")
+    print(f"Logo: {channel.logo}")
 
 # Show summary
-viewer_client.print_viewer_summary()
+stream_client.print_channels_summary()
 ```
 
-### Comprehensive Stream Information Extraction
+### Get All Stream URLs
 
 ```python
-from pychnl import StreamURL
+from pychnl.streamurl import StreamURL
 
-# Using context manager (recommended)
-with StreamURL(headless=True) as stream_client:
-    # Get available channels first
-    channels = stream_client.get_available_channels()
-    print(f"Available channels: {channels}")
-    
-    # Get comprehensive stream info for a specific channel
-    stream_info = stream_client.get_stream_info("spark")
-    
-    if stream_info:
-        print(f"Channel: {stream_info['channel_name']}")
-        print(f"Poster: {stream_info.get('poster', 'N/A')}")
-        print(f"Blob URL: {stream_info.get('blob_url', 'N/A')}")
-        print(f"Extraction time: {stream_info.get('extraction_time', 'N/A')}")
-        
-        # Available stream formats
-        print("Stream URLs:")
-        for format_type, url in stream_info.get('urls', {}).items():
-            print(f"  {format_type}: {url}")
-        
-        # All source elements
-        print("All Sources:")
-        for i, source in enumerate(stream_info.get('sources', [])):
-            print(f"  Source {i+1}: {source['url']} (type: {source.get('type', 'N/A')})")
-        
-        # Video metadata
-        print("Metadata:")
-        metadata = stream_info.get('metadata', {})
-        for key, value in metadata.items():
-            if key == 'dimensions':
-                print(f"  {key}: {value['width']}x{value['height']}")
-            else:
-                print(f"  {key}: {value}")
-    else:
-        print("Failed to get stream info")
+stream_client = StreamURL()
+
+# Get all stream URLs
+stream_urls = stream_client.get_all_stream_urls()
+
+for channel_name, stream_url in stream_urls.items():
+    print(f"{channel_name}: {stream_url}")
 ```
 
-### Legacy Stream URL Extraction
+### Get Channel Logos
 
 ```python
-from pychnl import StreamURL
+from pychnl.streamurl import StreamURL
 
-# Using context manager (recommended)
-with StreamURL(headless=True) as stream_client:
-    # Get available channels first
-    channels = stream_client.get_available_channels()
-    print(f"Available channels: {channels}")
-    
-    # Get stream info for a specific channel (legacy format)
-    stream_info = stream_client.get_stream_url("spark")
-    
-    if stream_info:
-        print("Stream URLs:")
-        if "m3u8" in stream_info:
-            print(f"  M3U8: {stream_info['m3u8']}")
-        if "mp4" in stream_info:
-            print(f"  MP4: {stream_info['mp4']}")
-        if "webm" in stream_info:
-            print(f"  WebM: {stream_info['webm']}")
-        if "blob_url" in stream_info:
-            print(f"  Blob: {stream_info['blob_url']}")
-        if "poster_url" in stream_info:
-            print(f"  Poster: {stream_info['poster_url']}")
-    else:
-        print("Failed to get stream info")
+stream_client = StreamURL()
+
+# Get all logos
+logos = stream_client.get_all_logos()
+
+for channel_name, logo_url in logos.items():
+    print(f"{channel_name}: {logo_url}")
 ```
 
-### Combined Usage
+### Search by TVG ID
 
 ```python
-from pychnl import ViewerCounts, StreamURL
+from pychnl.streamurl import StreamURL
 
-# Check which web channels are online
-viewer_client = ViewerCounts()
-online_channels = viewer_client.get_online_channels()
+stream_client = StreamURL()
 
-print(f"Online channels: {[ch.name for ch in online_channels]}")
-
-# Get comprehensive stream info for online webchannels
-with StreamURL() as stream_client:
-    for channel in online_channels:
-        stream_info = stream_client.get_stream_info(channel.name)
-        if stream_info and stream_info.get('urls', {}).get('m3u8'):
-            print(f"{channel.name}: {stream_info['urls']['m3u8']}")
-```
-
-### Advanced Usage with Stream Format Selection
-
-```python
-from pychnl import StreamURL
-
-def get_best_stream_url(channel_name: str) -> str:
-    """Get the best available stream URL for a channel"""
-    with StreamURL() as stream_client:
-        stream_info = stream_client.get_stream_info(channel_name)
-        
-        if not stream_info:
-            return None
-        
-        urls = stream_info.get('urls', {})
-        
-        # Prefer M3U8 for adaptive streaming
-        if 'm3u8' in urls:
-            return urls['m3u8']
-        # Fallback to MP4
-        elif 'mp4' in urls:
-            return urls['mp4']
-        # WebM as alternative
-        elif 'webm' in urls:
-            return urls['webm']
-        # Last resort: blob URL
-        elif stream_info.get('blob_url'):
-            return stream_info['blob_url']
-        
-        return None
-
-# Usage
-best_url = get_best_stream_url("spark")
-if best_url:
-    print(f"Best stream URL: {best_url}")
-```
-
-### Enhanced M3U8 Detection Example
-
-```python
-from pychnl import StreamURL
-
-def test_m3u8_detection(channel_name: str):
-    """Test the enhanced M3U8 detection capabilities"""
-    with StreamURL(headless=True) as stream_client:
-        print(f"Testing M3U8 detection for channel: {channel_name}")
-        
-        stream_info = stream_client.get_stream_info(channel_name)
-        
-        if stream_info:
-            urls = stream_info.get('urls', {})
-            sources = stream_info.get('sources', [])
-            
-            print(f"Found {len(sources)} source elements")
-            
-            if 'm3u8' in urls:
-                print(f"✅ M3U8 URL detected: {urls['m3u8']}")
-                
-                # Check if it's from delta.webchnl.live
-                if 'delta.webchnl.live' in urls['m3u8']:
-                    print("✅ Confirmed delta.webchnl.live M3U8 URL")
-                
-            else:
-                print("❌ M3U8 URL not found")
-                
-            # Show all sources for debugging
-            print("\nAll detected sources:")
-            for i, source in enumerate(sources):
-                print(f"  {i+1}. {source['url']} (type: {source.get('type', 'unknown')})")
-                
-        else:
-            print("❌ Failed to extract stream info")
-
-# Test with a channel
-test_m3u8_detection("spark")
+# Find channel by TVG ID
+channel = stream_client.get_channel_by_id("boomreborn")
+if channel:
+    print(f"Found channel: {channel.name}")
+    print(f"Stream URL: {channel.stream_url}")
 ```
 
 ## Error Handling
 
-### ViewerCounts Errors
-
 ```python
-from pychnl import ViewerCounts
+from pychnl.streamurl import StreamURL
 import requests
 
-viewer_client = ViewerCounts()
+stream_client = StreamURL()
 
 try:
-    channels = viewer_client.get_all_channels()
+    channels = stream_client.get_stream_channels()
+    print(f"Successfully loaded {len(channels)} channels")
 except requests.RequestException as e:
-    print(f"API request failed: {e}")
-except json.JSONDecodeError as e:
-    print(f"Invalid JSON response: {e}")
-```
-
-### StreamURL Errors
-
-```python
-from pychnl import StreamURL
-
-with StreamURL() as stream_client:
-    try:
-        stream_info = stream_client.get_stream_info("nonexistent_channel")
-        if stream_info is None:
-            print("Channel not found or stream extraction failed")
-    except Exception as e:
-        print(f"Error during stream extraction: {e}")
-```
-
-### Timeout Handling
-
-```python
-from pychnl import StreamURL
-
-# Increase timeout for slower connections
-with StreamURL(headless=True, timeout=60) as stream_client:
-    stream_info = stream_client.get_stream_info("spark")
-    if stream_info:
-        print("Stream info extracted successfully")
-        
-        # Check extraction time
-        if 'extraction_time' in stream_info:
-            import time
-            elapsed = time.time() - stream_info['extraction_time']
-            print(f"Extraction completed {elapsed:.2f} seconds ago")
-    else:
-        print("Failed to extract stream info (possibly timeout)")
-```
-
-### WebDriver Setup Errors
-
-```python
-from pychnl import StreamURL
-
-try:
-    with StreamURL(headless=True) as stream_client:
-        channels = stream_client.get_available_channels()
-        print(f"Available channels: {channels}")
-except Exception as e:
-    print(f"WebDriver setup failed: {e}")
-    print("Make sure Chrome is installed and accessible")
+    print(f"Failed to fetch M3U playlist: {e}")
+except ValueError as e:
+    print(f"Failed to parse M3U content: {e}")
 ```
 
 ## requirements
