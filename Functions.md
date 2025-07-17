@@ -365,7 +365,5 @@ except ValueError as e:
 
 ## notes
 
-- the `StreamURL` class automatically downloads and manages the Chrome WebDriver
 - stream URLs may be temporary and change frequently
 - the library respects webchnl.live's structure and may need updates if the site changes
-- use context managers with `StreamURL` to ensure proper cleanup of browser resources
